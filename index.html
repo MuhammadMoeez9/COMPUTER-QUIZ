@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS001 Midterm Quiz App</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.quiz-box{
+    width:100%;
+    max-width:900px;
+    background:#1e293b;
+    padding:30px;
+    border-radius:20px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    color:#38bdf8;
+}
+
+#questionNumber{
+    margin-bottom:10px;
+    color:#94a3b8;
+}
+
+#question{
+    font-size:24px;
+    line-height:1.5;
+    margin-bottom:25px;
+}
+
+.option{
+    width:100%;
+    padding:15px;
+    margin:10px 0;
+    border:none;
+    border-radius:10px;
+    background:#334155;
+    color:white;
+    font-size:16px;
+    text-align:left;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.option:hover{
+    background:#475569;
+}
+
+.selected{
+    background:#0ea5e9 !important;
+}
+
+.correct{
+    background:#16a34a !important;
+}
+
+.wrong{
+    background:#dc2626 !important;
+}
+
+#nextBtn,
+#submitBtn,
+#showResultBtn{
+    margin-top:20px;
+    padding:14px 25px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+    color:white;
+}
+
+#nextBtn{
+    background:#0ea5e9;
+}
+
+#submitBtn{
+    background:#22c55e;
+    display:none;
+}
+
+#showResultBtn{
+    background:#f59e0b;
+    display:none;
+}
+
+#resultBox{
+    margin-top:25px;
+    text-align:center;
+    font-size:28px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="quiz-box">
+
+<h1>CS001 Midterm Quiz</h1>
+
+<div id="quizArea">
+
+<div id="questionNumber"></div>
+
+<div id="question"></div>
+
+<div id="options"></div>
+
+<button id="nextBtn">Next Question</button>
+
+<button id="submitBtn">Submit Quiz</button>
+
+<button id="showResultBtn">Show Result</button>
+
+<div id="resultBox"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const quizData = [
+
+{
+question:"There are three types of data found in a spreadsheet.",
+options:[
+"data, words, numbers",
+"equations, data, numbers",
+"words, numbers, labels",
+"numbers, formulas, labels"
+],
+answer:"numbers, formulas, labels"
+},
+
+{
+question:"A constant is another name for this type of data:",
+options:[
+"number",
+"equation",
+"formula",
+"description"
+],
+answer:"number"
+},
+
+{
+question:"Which is an absolute address?",
+options:[
+"$C$4",
+"10700 - 105 Ave.",
+"C4",
+"None of these"
+],
+answer:"$C$4"
+},
+
+{
+question:"What program do you use to create a spreadsheet?",
+options:[
+"Word",
+"Excel",
+"Access",
+"PowerPoint"
+],
+answer:"Excel"
+},
+
+{
+question:"Which button gives quick access to Sum functions?",
+options:[
+"AutoSum",
+"Insert Function",
+"AutoFill",
+"Paste"
+],
+answer:"AutoSum"
+},
+
+{
+question:"What do you use to create a chart?",
+options:[
+"Chart Wizard",
+"Pie Wizard",
+"Excel Wizard",
+"Data Wizard"
+],
+answer:"Chart Wizard"
+},
+
+{
+question:"Which type of chart shows relationships between data points?",
+options:[
+"Line",
+"Pie",
+"Area",
+"XY (Scatter)"
+],
+answer:"Pie"
+},
+
+{
+question:"On an Excel sheet the active cell is indicated by ____.",
+options:[
+"a dark wide border",
+"a dotted border",
+"a blinking border",
+"All of these"
+],
+answer:"All of these"
+},
+
+{
+question:"How to remove a spreadsheet from workbook?",
+options:[
+"FILE > SAVE AS",
+"Right click tab and DELETE",
+"INSERT COLUMN",
+"None"
+],
+answer:"Right click tab and DELETE"
+},
+
+{
+question:"The World Wide Web (WWW) is...",
+options:[
+"a part of the Internet",
+"the Internet",
+"not part of Internet",
+"All"
+],
+answer:"a part of the Internet"
+},
+
+{
+question:"Uniform Resource Locator (URL) are...",
+options:[
+"Search Engines",
+"addresses of resources",
+"11 characters long",
+"All"
+],
+answer:"addresses of resources"
+},
+
+{
+question:"Which standard defines how data transmits?",
+options:[
+"TCP/IP",
+"EDI",
+"EFT",
+"Ethernet"
+],
+answer:"Ethernet"
+},
+
+{
+question:"A T1 line costs ____.",
+options:[
+"ISDN",
+"T3",
+"ATM",
+"T1"
+],
+answer:"T1"
+},
+
+{
+question:"A secure website uses ____.",
+options:[
+"digital certificate",
+"secure HTTP",
+"wallet program",
+"secure site"
+],
+answer:"digital certificate"
+},
+
+{
+question:"Converting readable data into unreadable is called?",
+options:[
+"normalization",
+"decryption",
+"validation",
+"encryption"
+],
+answer:"encryption"
+},
+
+{
+question:"Which key repeats last command in Excel?",
+options:[
+"F1",
+"F2",
+"F3",
+"F4"
+],
+answer:"F4"
+},
+
+{
+question:"Which is primary storage?",
+options:[
+"Hard disk",
+"Floppy disk",
+"RAM",
+"Optical disk"
+],
+answer:"RAM"
+},
+
+{
+question:"Device used to store data is called?",
+options:[
+"Input device",
+"Output device",
+"None",
+"Storage device"
+],
+answer:"Storage device"
+},
+
+{
+question:"Which of the following is intangible?",
+options:[
+"Software",
+"Hard disk",
+"Optical disk",
+"Mouse"
+],
+answer:"Software"
+},
+
+{
+question:"Tab key is a ____.",
+options:[
+"Non-typing key",
+"Typing key",
+"Toggle key",
+"Application key"
+],
+answer:"Typing key"
+},
+
+{
+question:"Shortcut key to create chart?",
+options:[
+"F3",
+"F4",
+"F5",
+"F6"
+],
+answer:"F5"
+},
+
+{
+question:"Shortcut to insert link in Word?",
+options:[
+"Ctrl + P",
+"Ctrl + F",
+"Ctrl + I",
+"Ctrl + K"
+],
+answer:"Ctrl + K"
+},
+
+{
+question:"Shortcut to decrease font size?",
+options:[
+"Ctrl + Shift + <",
+"Ctrl + Shift + >",
+"Ctrl + ]",
+"Ctrl + ["
+],
+answer:"Ctrl + Shift + <"
+},
+
+{
+question:"Which selects all cells?",
+options:[
+"Triple click",
+"Edit > Select All",
+"CTRL + A",
+"None"
+],
+answer:"CTRL + A"
+},
+
+{
+question:"Insert new worksheet shortcut?",
+options:[
+"ALT+SHIFT+F1",
+"ALT+SHIFT+F2",
+"ALT+SHIFT+F3",
+"None"
+],
+answer:"ALT+SHIFT+F1"
+},
+
+{
+question:"E-mail stands for?",
+options:[
+"electronic mail",
+"fax print",
+"computer letter",
+"All"
+],
+answer:"electronic mail"
+},
+
+{
+question:"Computer takes data as?",
+options:[
+"Software",
+"Storage",
+"Output",
+"Input"
+],
+answer:"Input"
+},
+
+{
+question:"To print * press?",
+options:[
+"Shift + 9",
+"Shift + 8",
+"Shift + 7",
+"None"
+],
+answer:"Shift + 8"
+},
+
+{
+question:"Go to end of document?",
+options:[
+"Ctrl + Home",
+"Shift + Home",
+"Shift + End",
+"Ctrl + End"
+],
+answer:"Ctrl + End"
+},
+
+{
+question:"Space between characters key?",
+options:[
+"Backspace",
+"Space key",
+"Enter key",
+"Tab key"
+],
+answer:"Space key"
+},
+
+{
+question:"Keys used to navigate cursor?",
+options:[
+"Arrow keys",
+"Functional keys",
+"Scroll keys",
+"Lock keys"
+],
+answer:"Arrow keys"
+},
+
+{
+question:"Windows is developed by?",
+options:[
+"Sun",
+"Java",
+"Html",
+"Microsoft"
+],
+answer:"Microsoft"
+},
+
+{
+question:"To set Date & Time?",
+options:[
+"My Computer",
+"Menu bar",
+"Recycle Bin",
+"Double click clock"
+],
+answer:"Double click clock"
+},
+
+{
+question:"System clock indicates?",
+options:[
+"Current time",
+"GMT",
+"System time",
+"Pakistan time"
+],
+answer:"Current time"
+},
+
+{
+question:"Desktop icon is link to?",
+options:[
+"Hardware",
+"Software",
+"Storage",
+"None"
+],
+answer:"Software"
+},
+
+{
+question:"Window resized by?",
+options:[
+"Edit > Resize",
+"Dragging edge",
+"Maximize button",
+"Double click title"
+],
+answer:"Dragging edge"
+},
+
+{
+question:"Restore down purpose?",
+options:[
+"Close window",
+"Minimize",
+"None",
+"Reduce size"
+],
+answer:"Reduce size"
+},
+
+{
+question:"Shortcut to copy text?",
+options:[
+"Ctrl + A",
+"Ctrl + B",
+"Ctrl + C",
+"Ctrl + X"
+],
+answer:"Ctrl + C"
+},
+
+{
+question:"Shortcut to center align text?",
+options:[
+"Ctrl + C",
+"Ctrl + R",
+"Ctrl + L",
+"Ctrl + E"
+],
+answer:"Ctrl + E"
+},
+
+{
+question:"Shortcut to indent paragraph?",
+options:[
+"Ctrl + U",
+"Ctrl + V",
+"Ctrl + M",
+"Ctrl + Z"
+],
+answer:"Ctrl + M"
+},
+
+{
+question:"Shortcut to open task pane?",
+options:[
+"Ctrl + F1",
+"Ctrl + F2",
+"Ctrl + F3",
+"Ctrl + F4"
+],
+answer:"Ctrl + F1"
+},
+
+{
+question:"Save file as webpage?",
+options:[
+"File > Save As",
+"File > Save",
+"File > Save as webpage",
+"File > Save as file"
+],
+answer:"File > Save as webpage"
+},
+
+{
+question:"Storage is also referred as?",
+options:[
+"Data",
+"Instructions",
+"Files",
+"Memory"
+],
+answer:"Memory"
+}
+
+];
+
+// RANDOM QUESTIONS
+quizData.sort(() => Math.random() - 0.5);
+
+let currentQuestion = 0;
+let score = 0;
+
+const userAnswers = [];
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const nextBtn = document.getElementById("nextBtn");
+const submitBtn = document.getElementById("submitBtn");
+const showResultBtn = document.getElementById("showResultBtn");
+const resultBox = document.getElementById("resultBox");
+const questionNumber = document.getElementById("questionNumber");
+
+function loadQuestion(){
+
+resetState();
+
+let currentQuiz = quizData[currentQuestion];
+
+questionNumber.innerHTML =
+`Question ${currentQuestion + 1} of ${quizData.length}`;
+
+questionEl.innerHTML = currentQuiz.question;
+
+currentQuiz.options.forEach(option => {
+
+const button = document.createElement("button");
+
+button.innerHTML = option;
+
+button.classList.add("option");
+
+button.addEventListener("click", () => selectOption(button, option));
+
+optionsEl.appendChild(button);
+
+});
+
+}
+
+function resetState(){
+
+optionsEl.innerHTML = "";
+
+}
+
+function selectOption(button, option){
+
+const buttons = document.querySelectorAll(".option");
+
+buttons.forEach(btn => btn.classList.remove("selected"));
+
+button.classList.add("selected");
+
+userAnswers[currentQuestion] = option;
+
+}
+
+nextBtn.addEventListener("click", () => {
+
+if(userAnswers[currentQuestion] == null){
+
+alert("Please select an answer");
+
+return;
+
+}
+
+currentQuestion++;
+
+if(currentQuestion < quizData.length){
+
+loadQuestion();
+
+}else{
+
+nextBtn.style.display = "none";
+
+submitBtn.style.display = "inline-block";
+
+questionNumber.innerHTML = "";
+
+questionEl.innerHTML = "Quiz Completed. Click Submit Quiz";
+
+optionsEl.innerHTML = "";
+
+}
+
+});
+
+submitBtn.addEventListener("click", () => {
+
+score = 0;
+
+quizData.forEach((q,index)=>{
+
+if(userAnswers[index] === q.answer){
+
+score++;
+
+}
+
+});
+
+let percentage = ((score / quizData.length) * 100).toFixed(2);
+
+resultBox.innerHTML = `
+Your Score: ${score} / ${quizData.length}
+<br><br>
+Percentage: ${percentage}%
+`;
+
+submitBtn.style.display = "none";
+
+showResultBtn.style.display = "inline-block";
+
+});
+
+showResultBtn.addEventListener("click", () => {
+
+let resultHTML = "";
+
+quizData.forEach((q,index)=>{
+
+let userAns = userAnswers[index];
+
+let isCorrect = userAns === q.answer;
+
+resultHTML += `
+
+<div style="
+background:#334155;
+padding:20px;
+border-radius:12px;
+margin-top:20px;
+text-align:left;
+">
+
+<h3>Q${index + 1}: ${q.question}</h3>
+
+<p style="margin-top:10px;">
+Your Answer:
+<span style="color:${isCorrect ? '#22c55e' : '#ef4444'}">
+${userAns}
+</span>
+</p>
+
+<p style="margin-top:8px;">
+Correct Answer:
+<span style="color:#22c55e">
+${q.answer}
+</span>
+</p>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("quizArea").innerHTML = resultHTML;
+
+});
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
